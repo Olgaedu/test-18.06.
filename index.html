@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Welcher KI-Typ bist du?</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffaf0;
+      --text: #252525;
+      --accent: #c47b20;
+      --accent-dark: #8f5511;
+      --soft: #ead7b8;
+      --green: #4a7c59;
+      --red: #a94442;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #fff6df 0, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(900px, 100%);
+      background: var(--card);
+      border: 3px solid var(--soft);
+      border-radius: 28px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+      padding: 28px;
+      overflow: hidden;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      margin: 0 0 16px;
+    }
+
+    p {
+      font-size: 1.15rem;
+      line-height: 1.5;
+    }
+
+    .intro {
+      font-size: 1.25rem;
+      max-width: 760px;
+    }
+
+    .screen {
+      display: none;
+      animation: fade 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .button {
+      border: none;
+      border-radius: 18px;
+      background: var(--accent);
+      color: white;
+      padding: 16px 22px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+      box-shadow: 0 8px 0 var(--accent-dark);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      background: #d68927;
+    }
+
+    .button:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    .button.secondary {
+      background: #5f6f52;
+      box-shadow: 0 8px 0 #3f4b36;
+    }
+
+    .answers {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .answer {
+      width: 100%;
+      text-align: left;
+      border: 2px solid var(--soft);
+      border-radius: 20px;
+      background: white;
+      padding: 18px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .answer:hover {
+      border-color: var(--accent);
+      transform: translateX(5px);
+      background: #fff4db;
+    }
+
+    .answer strong {
+      display: inline-block;
+      color: var(--accent-dark);
+      margin-right: 6px;
+    }
+
+    .progress {
+      height: 16px;
+      background: #ead7b8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 16px 0 26px;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #e7aa48);
+      transition: width 0.2s ease;
+    }
+
+    .question-number {
+      color: var(--accent-dark);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-card {
+      background: white;
+      border: 3px dashed var(--accent);
+      border-radius: 24px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+
+    .result-emoji {
+      font-size: 4rem;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--accent-dark);
+      margin: 0 0 12px;
+    }
+
+    .mini {
+      font-size: 1rem;
+      color: #555;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .chip {
+      background: #f1dfbf;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .footer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      background: var(--accent);
+      animation: fall 2.4s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(600deg);
+        opacity: 0;
+      }
+    }
+
+    .teacher-note {
+      margin-top: 20px;
+      background: #f3e5c9;
+      border-left: 8px solid var(--accent);
+      padding: 16px;
+      border-radius: 14px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .app {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      .topline {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+
+  <main class="app">
+    <section id="start" class="screen active">
+      <div class="topline">
+        <div class="badge">Fortbildungs-Mini-Spiel</div>
+        <div class="badge">Dauer: ca. 3 Minuten</div>
+      </div>
+
+      <h1>Welcher KI-Typ bist du?</h1>
+      <p class="intro">
+        Beantworte 7 hochwissenschaftliche Fragen. Am Ende bekommst du dein persönliches KI-Profil.
+        Die Auswertung ist natürlich pädagogisch fundiert, statistisch zweifelhaft und emotional sehr überzeugend.
+      </p>
+
+      <button class="button" onclick="startQuiz()">Quiz starten</button>
+
+      
+    </section>
+
+    <section id="quiz" class="screen">
+      <div class="topline">
+        <div class="badge" id="progressText">Frage 1 von 7</div>
+        <div class="badge">KI-Typ-Test</div>
+      </div>
+
+      <div class="progress">
+        <div class="bar" id="bar"></div>
+      </div>
+
+      <div class="question-number" id="questionNumber"></div>
+      <h2 id="questionText"></h2>
+
+      <div class="answers" id="answers"></div>
+    </section>
+
+    <section id="result" class="screen">
+      <div class="topline">
+        <div class="badge">Ergebnis</div>
+        <div class="badge">100 % seriös*</div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-emoji" id="resultEmoji"></div>
+        <h2 class="result-title" id="resultTitle"></h2>
+        <p id="resultText"></p>
+
+        <div class="chips" id="resultChips"></div>
+      </div>
+
+      <p class="mini">*Seriosität kann je nach WLAN-Stärke, Kaffeestand und Promptqualität variieren.</p>
+
+      <div class="footer-buttons">
+        <button class="button" onclick="restartQuiz()">Nochmal spielen</button>
+        <button class="button secondary" onclick="showAllTypes()">Alle KI-Typen zeigen</button>
+      </div>
+
+      <div id="allTypes" class="teacher-note" style="display:none;"></div>
+    </section>
+  </main>
+
+  <script>
+    const types = {
+      zauberer: {
+        title: "Der Prompt-Zauberer",
+        emoji: "🧙‍♀️",
+        text: "Du formulierst Prompts wie andere Einkaufslisten schreiben: schnell, präzise und mit geheimnisvoller Autorität. Wenn andere noch überlegen, ob KI nützlich ist, hast du schon drei Unterrichtsideen, zwei Differenzierungsvarianten und eine Reflexionsfrage erzeugt.",
+        chips: ["kreativ", "experimentierfreudig", "promptstark"]
+      },
+      skeptiker: {
+        title: "Der wohlwollende KI-Skeptiker",
+        emoji: "🧐",
+        text: "Du findest KI interessant, aber du glaubst nicht alles sofort. Sehr vernünftig. Du fragst: Ist das didaktisch sinnvoll? Woher kommt die Information? Was lernen die Teilnehmenden wirklich? Kurz: Du bist der Sicherheitsgurt im KI-Auto.",
+        chips: ["kritisch", "reflektiert", "prüft Quellen"]
+      },
+      copyqueen: {
+        title: "Die Copy-Paste-Königin",
+        emoji: "👑",
+        text: "Du erkennst gute Ergebnisse sofort und denkst pragmatisch: Warum alles neu schreiben, wenn man es sinnvoll anpassen kann? Dein Motto: Erst kopieren, dann pädagogisch veredeln.",
+        chips: ["effizient", "praktisch", "materialorientiert"]
+      },
+      cyborg: {
+        title: "Der pädagogische Cyborg",
+        emoji: "🤖",
+        text: "Du denkst Unterricht, Technik und Lernziele gleichzeitig. Während andere noch den Button suchen, hast du schon eine interaktive Aufgabe mit Feedbacklogik gebaut. Halb Mensch, halb Methodenkoffer.",
+        chips: ["strukturiert", "digital", "lösungsorientiert"]
+      },
+      kaffee: {
+        title: "Der Kaffee-und-KI-Mensch",
+        emoji: "☕",
+        text: "Du nutzt KI am liebsten dann, wenn der Kopf voll und die Zeit knapp ist. Du willst keine Revolution, sondern eine gute Idee vor der nächsten Stunde. Absolut legitim. KI ist für dich der zweite Kaffee mit Textfunktion.",
+        chips: ["realistisch", "alltagstauglich", "zeitsparend"]
+      }
+    };
+
+    const questions = [
+      {
+        q: "Du öffnest ChatGPT. Was machst du zuerst?",
+        a: [
+          ["Ich schreibe einen dreizeiligen Prompt und hoffe auf Magie.", "zauberer"],
+          ["Ich frage mich zuerst: Darf ich dem Ergebnis trauen?", "skeptiker"],
+          ["Ich suche etwas, das ich sofort kopieren und anpassen kann.", "copyqueen"],
+          ["Ich plane direkt eine interaktive Aufgabe mit Feedback.", "cyborg"],
+          ["Ich hole Kaffee. Dann sehen wir weiter.", "kaffee"]
+        ]
+      },
+      {
+        q: "Die KI liefert eine Aufgabe mit 17 Unterpunkten. Deine Reaktion?",
+        a: [
+          ["Perfekt. Daraus mache ich drei Varianten.", "zauberer"],
+          ["Zu viel. Ich prüfe erst das Lernziel.", "skeptiker"],
+          ["Ich nehme die besten fünf Punkte und lösche den Rest.", "copyqueen"],
+          ["Ich baue daraus ein Klickspiel.", "cyborg"],
+          ["Ich speichere es und schaue es später an. Vielleicht.", "kaffee"]
+        ]
+      },
+      {
+        q: "Ein Kollege fragt: „Was ist eigentlich ein guter Prompt?“",
+        a: [
+          ["Ich erkläre Rollen, Ziel, Niveau, Format und Beispiele.", "zauberer"],
+          ["Ich sage: Ein guter Prompt ersetzt keine didaktische Entscheidung.", "skeptiker"],
+          ["Ich zeige meine Lieblingsvorlage.", "copyqueen"],
+          ["Ich öffne sofort eine Demo.", "cyborg"],
+          ["Ich sage: Schreib einfach genauer als sonst.", "kaffee"]
+        ]
+      },
+      {
+        q: "Dein perfektes KI-Unterrichtsmaterial ist ...",
+        a: [
+          ["kreativ, überraschend und sofort differenzierbar.", "zauberer"],
+          ["transparent, überprüfbar und nicht übertrieben.", "skeptiker"],
+          ["fertig, schön formatiert und schnell anpassbar.", "copyqueen"],
+          ["interaktiv, klickbar und mit automatischem Feedback.", "cyborg"],
+          ["kurz, brauchbar und vor der Stunde fertig.", "kaffee"]
+        ]
+      },
+      {
+        q: "Die KI halluziniert. Was machst du?",
+        a: [
+          ["Ich ändere den Prompt und lasse sie sich selbst prüfen.", "zauberer"],
+          ["Ich sage: Genau deshalb brauchen wir Medienkompetenz.", "skeptiker"],
+          ["Ich lösche die falsche Stelle und nutze den Rest.", "copyqueen"],
+          ["Ich baue einen Fehler-finden-Modus daraus.", "cyborg"],
+          ["Ich atme. Dann trinke ich Kaffee.", "kaffee"]
+        ]
+      },
+      {
+        q: "Was wäre dein KI-Superkraft-Wunsch?",
+        a: [
+          ["Jede langweilige Aufgabe in ein Spiel verwandeln.", "zauberer"],
+          ["Jede Quelle automatisch prüfen.", "skeptiker"],
+          ["Aus jedem Text sofort ein Arbeitsblatt machen.", "copyqueen"],
+          ["HTML, H5P und Lernplattformen automatisch verbinden.", "cyborg"],
+          ["Montagmorgen-Unterricht in 10 Minuten planen.", "kaffee"]
+        ]
+      },
+      {
+        q: "Dein heimliches Fortbildungs-Motto lautet:",
+        a: [
+          ["Prompten ist wie Zaubern, nur mit Lernzielen.", "zauberer"],
+          ["Begeisterung ja, Blindflug nein.", "skeptiker"],
+          ["Gut geklaut ist halb vorbereitet.", "copyqueen"],
+          ["Wenn es klickt, lernt es sich besser.", "cyborg"],
+          ["Ohne Kaffee keine künstliche Intelligenz.", "kaffee"]
+        ]
+      }
+    ];
+
+    let current = 0;
+    let scores = {};
+
+    function startQuiz() {
+      current = 0;
+      scores = { zauberer: 0, skeptiker: 0, copyqueen: 0, cyborg: 0, kaffee: 0 };
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function renderQuestion() {
+      const question = questions[current];
+      document.getElementById("progressText").textContent = `Frage ${current + 1} von ${questions.length}`;
+      document.getElementById("questionNumber").textContent = `Frage ${current + 1}`;
+      document.getElementById("questionText").textContent = question.q;
+      document.getElementById("bar").style.width = `${(current / questions.length) * 100}%`;
+
+      const answers = document.getElementById("answers");
+      answers.innerHTML = "";
+
+      question.a.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer";
+        btn.innerHTML = `<strong>${String.fromCharCode(65 + index)})</strong> ${item[0]}`;
+        btn.onclick = () => chooseAnswer(item[1]);
+        answers.appendChild(btn);
+      });
+    }
+
+    function chooseAnswer(type) {
+      scores[type]++;
+      current++;
+
+      if (current < questions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById("bar").style.width = "100%";
+        setTimeout(showResult, 250);
+      }
+    }
+
+    function showResult() {
+      let winner = Object.keys(scores).sort((a, b) => scores[b] - scores[a])[0];
+      const result = types[winner];
+
+      document.getElementById("resultEmoji").textContent = result.emoji;
+      document.getElementById("resultTitle").textContent = result.title;
+      document.getElementById("resultText").textContent = result.text;
+
+      const chips = document.getElementById("resultChips");
+      chips.innerHTML = "";
+      result.chips.forEach(chip => {
+        const span = document.createElement("span");
+        span.className = "chip";
+        span.textContent = chip;
+        chips.appendChild(span);
+      });
+
+      document.getElementById("allTypes").style.display = "none";
+      showScreen("result");
+      createConfetti();
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+
+    function showAllTypes() {
+      const box = document.getElementById("allTypes");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+
+      box.innerHTML = "<strong>Alle möglichen KI-Typen:</strong><br><br>" +
+        Object.values(types).map(t =>
+          `<p><strong>${t.emoji} ${t.title}</strong><br>${t.text}</p>`
+        ).join("");
+    }
+
+    function createConfetti() {
+      const container = document.getElementById("confetti");
+      container.innerHTML = "";
+      for (let i = 0; i < 70; i++) {
+        const piece = document.createElement("div");
+        piece.className = "piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.animationDelay = Math.random() * 0.6 + "s";
+        piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+        piece.style.background = ["#c47b20", "#5f6f52", "#d9a441", "#8f5511", "#ffffff"][Math.floor(Math.random()*5)];
+        container.appendChild(piece);
+      }
+    }
+  </script>
+</body>
+</html>
